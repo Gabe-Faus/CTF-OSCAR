@@ -8,7 +8,7 @@ function render_login(int $status, ?string $errorMessage = null): void
 {
     http_response_code($status);
 
-    $html = file_get_contents(__DIR__ . "/login.html");
+    $html = file_get_contents(__DIR__ . "../login.html");
 
     if ($errorMessage !== null) {
         // Substituição exata casando com o HTML
@@ -43,7 +43,7 @@ if ($isUserValid && $isPasswordValid) {
     session_regenerate_id(true);
     $_SESSION['auth'] = true;
 
-    header('Location: nomines.html');
+    header('Location: ../nomines.html');
     exit;
 }
 

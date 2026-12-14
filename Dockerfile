@@ -22,9 +22,35 @@ RUN apt-get update && apt-get install -y \
     sudo \ 
      # baixando a biblioteca pra python 
     python3 \
+    # baixando o net-cat
+    netcat-traditional \
+    # baixando o steghide
+    steghide \
     # Esse comando serve pra deixar o docker mais leve removendo os arquivos
     # de índice gerados pelo apt-get
     && rm -rf /var/lib/apt/lists/*
+
+# criando as pastas de SSH e  Supervisor
+RUN mkdir -p /var/run/sshd /var/log/supervisor
+
+
+# Aqui vou criar os usuários
+RUN useradd -m -s /bin/bash Guest && \
+    echo "Guest:Gu35t0" | chpasswd
+
+# Aqui eu crio o root e dou permissão de escrita só pra ele
+RUN chown -R root:root /var/www/html && \
+    find /var/www/html -type d -exec chmod 755 {} \; && \
+    find /var/www/html -type f -exec chmod 644 {} \;
+
+# Aqui eu crio a home do Guest 
+RUN mkdir -p /home/Guest && \
+    chown Guest:Guest /home/Guest && \
+    chmod 750 /home/Guest
+
+# Vou colocar arquivos dentro do Guest
+COPY txt/credentials.txt /home/Guest/User/credentials
+
 
 # Configuração do servidor web
 # aqui estamos apagando todo o conteúdo padrão que vem com o apache
