@@ -9,8 +9,9 @@ if ($cmd === '') {
 }
 
 // Diretorio onde o invasor começa
+$HOME_RESET = '/home';
 if (!isset($_SESSION['cwd']) || !is_dir($_SESSION['cwd'])) {
-    $_SESSION['cwd'] = '/home';
+    $_SESSION['cwd'] = $HOME_RESET;
 }
 
 // Aqui eu bloqueio os comandos que quero
@@ -32,7 +33,7 @@ foreach ($blacklist as $pattern) {
 if (preg_match('/^cd(\s+(.*))?$/', $cmd, $m)) {
     $target = trim($m[2] ?? '');
     if ($target === '' || $target === '~') {
-        $_SESSION['cwd'] = '/home';
+        $_SESSION['cwd'] = $HOME_RESET;
         exit;
     }
     $candidate = $target[0] === '/'

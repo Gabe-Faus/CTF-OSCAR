@@ -38,18 +38,25 @@ RUN mkdir -p /var/run/sshd /var/log/supervisor
 RUN useradd -m -s /bin/bash Guest && \
     echo "Guest:Gu35t0" | chpasswd
 
+# Aqui dou a permissão do Guest pro www-data mexer no terminal
+RUN usermod -aG Guest www-data
+
 # Aqui eu crio o root e dou permissão de escrita só pra ele
 RUN chown -R root:root /var/www/html && \
     find /var/www/html -type d -exec chmod 755 {} \; && \
     find /var/www/html -type f -exec chmod 644 {} \;
 
-# Aqui eu crio a home do Guest 
-RUN mkdir -p /home/Guest && \
-    chown Guest:Guest /home/Guest && \
-    chmod 750 /home/Guest
+
+# Aqui eu crio a home do Guest, que vai ser onde o secret vai ficar
+RUN mkdir -p /home/Guest/secret  
 
 # Vou colocar arquivos dentro do Guest
-COPY txt/credentials.txt /home/Guest/User/credentials
+COPY credentials/credentials.jpg /home/Guest/secret/credentials.jpg
+
+# Aqui eu dou acesso a tudo pro Guest, entra e le mas os outros usuarios não conseguem
+RUN chown -R Guest:Guest /home/Guest && \
+    find /home/Guest -type d -exec chmod 750 {} \; && \
+    find /home/Guest -type f -exec chmod 640 {} \;
 
 
 # Configuração do servidor web
